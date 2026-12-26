@@ -10,36 +10,37 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: rgb(33, 33, 33);
-      color: #fff;
+      color: #f3f4f6;
       display: flex;
       flex-direction: column;
       height: 100vh;
       overflow: hidden;
     }
     header {
-      background: #111827;
+      background: #18181b;
       padding: 12px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      border-bottom: 1px solid #374151;
+      border-bottom: 1px solid #2e2e32;
       z-index: 10;
     }
-    header h1 { margin: 0; font-size: 1.05rem; }
+    header h1 { margin: 0; font-size: 1.05rem; color: #f9fafb; }
     header p { margin: 2px 0 0; font-size: 0.78rem; color: #9ca3af; }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
-      background: #1f2937;
-      color: #fff;
-      border: 1px solid #4b5563;
+      background: #27272a;
+      color: #e5e7eb;
+      border: 1px solid #3f3f46;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 0.8rem;
       cursor: pointer;
+      transition: background 0.15s;
     }
-    .btn:hover { background: #374151; }
+    .btn:hover { background: #3f3f46; }
 
     #FamilyChart {
       flex: 1;
@@ -47,64 +48,113 @@
       height: 100%;
     }
 
-    /* Аккуратный шрифт и отступы в карточках по гайдлайнам family-chart */
-    .f3 .card-body-rect { rx: 8px; ry: 8px; }
-    .f3 .card-text {
+    /* Нативные стили карточек family-chart без обрезания текста */
+    #FamilyChart .card-inner {
+      padding: 10px 12px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+      gap: 2px !important;
+      line-height: 1.3 !important;
+    }
+    #FamilyChart .card-inner > div:first-child {
       font-size: 12.5px !important;
-      line-height: 1.35 !important;
-      padding: 8px 12px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.01em;
     }
-    .f3 .card-text div:first-child {
-      font-weight: 700;
-      font-size: 13px !important;
-      margin-bottom: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .f3 .card-text div:not(:first-child) {
+    #FamilyChart .card-inner > div:not(:first-child) {
       font-size: 11px !important;
-      opacity: 0.85;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      opacity: 0.9;
     }
 
+    /* Тёмная боковая панель в стиле family-chart */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       display: none;
       justify-content: flex-end;
       z-index: 100;
     }
     .drawer-backdrop.open { display: flex; }
     .drawer {
-      background: #fff;
-      color: #0f172a;
+      background: #222326;
+      color: #f3f4f6;
       width: 100%;
-      max-width: 450px;
+      max-width: 440px;
       height: 100%;
       padding: 24px;
       overflow-y: auto;
-      box-shadow: -8px 0 24px rgba(0,0,0,0.3);
+      border-left: 1px solid #383a40;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.55);
     }
     .drawer-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      border-bottom: 1px solid #cbd5e1;
+      border-bottom: 1px solid #383a40;
       padding-bottom: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
-    .close-btn { background: #f1f5f9; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 1rem; }
-    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e2e8f0; margin-bottom: 8px; }
-    .info-block { margin-bottom: 14px; }
-    .info-label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600; }
-    .info-val { font-size: 0.92rem; margin-top: 2px; }
-    .notes-box { background: #f8fafc; border-left: 3px solid #2563eb; padding: 12px; border-radius: 4px; font-size: 0.88rem; white-space: pre-line; line-height: 1.5; }
-    .scan-img { width: 100%; border-radius: 6px; border: 1px solid #cbd5e1; margin-top: 8px; }
+    .close-btn {
+      background: #2e3035;
+      color: #d1d5db;
+      border: 1px solid #42454d;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .close-btn:hover { background: #3c3f46; color: #fff; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: #32353b;
+      color: #93c5fd;
+      border: 1px solid #454952;
+      margin-bottom: 8px;
+    }
+    .badge.female { color: #f9a8d4; }
+    .info-block { margin-bottom: 16px; }
+    .info-label {
+      font-size: 0.72rem;
+      color: #9ca3af;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+    .info-val { font-size: 0.92rem; margin-top: 3px; color: #f9fafb; }
+    .notes-box {
+      background: #2b2d31;
+      border-left: 3px solid #73a9c2;
+      padding: 12px 14px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: #e5e7eb;
+      white-space: pre-line;
+      line-height: 1.55;
+      margin-top: 4px;
+    }
+    .notes-box.female { border-left-color: #d1929b; }
+    .scan-img {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid #3f424a;
+      margin-top: 8px;
+    }
+    a.doc-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #7dd3fc;
+      font-weight: 600;
+      font-size: 0.86rem;
+      text-decoration: none;
+    }
+    a.doc-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -127,7 +177,7 @@
     <div class="drawer-header">
       <div>
         <span class="badge" id="dRole"></span>
-        <h2 style="margin:0;font-size:1.2rem" id="dName"></h2>
+        <h2 style="margin:0;font-size:1.18rem;color:#fff" id="dName"></h2>
       </div>
       <button class="close-btn" onclick="closeDrawer()">✕</button>
     </div>
@@ -141,8 +191,8 @@
   window.buildChart = function() {
     f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
       .setTransitionTime(800)
-      .setCardXSpacing(295)
-      .setCardYSpacing(150);
+      .setCardXSpacing(310)
+      .setCardYSpacing(165);
 
     f3Chart.setCard(f3.CardHtml)
       .setCardDisplay([
@@ -150,7 +200,7 @@
         ["birthday"],
         ["place"]
       ])
-      .setCardDim({ w: 265, h: 86, text_x: 14, text_y: 14 })
+      .setCardDim({ w: 280, h: 104, text_x: 12, text_y: 12 })
       .setMiniTree(true)
       .setOnCardClick(function(e, d) {
         f3Chart.updateMainId(d.data.id);
@@ -176,30 +226,41 @@
 
   function openPersonDrawer(node) {
     const info = node.data || {};
-    document.getElementById("dRole").textContent = info.role || "Персона";
+    const isFemale = info.gender === "F";
+    const badgeEl = document.getElementById("dRole");
+    badgeEl.textContent = info.role || "Персона";
+    badgeEl.className = "badge" + (isFemale ? " female" : "");
+
     document.getElementById("dName").textContent = (info["first name"] || "") + " " + (info["last name"] || "");
     let html =
       '<div class="info-block"><div class="info-label">Годы жизни</div><div class="info-val">' + (info.birthday || "—") + '</div></div>' +
       '<div class="info-block"><div class="info-label">Населённый пункт</div><div class="info-val">' + (info.place || "—") + '</div></div>';
     if (info.details) {
       Object.entries(info.details).forEach(function(item) {
-        html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box">' + item[1] + '</div></div>';
+        html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box' + (isFemale ? ' female' : '') + '">' + item[1] + '</div></div>';
       });
     }
     if (info.image) {
       html += '<div class="info-block"><div class="info-label">Архивный документ / фото</div><img class="scan-img" src="' + info.image + '" alt="Документ"></div>';
+    }
+    if (info.link) {
+      html += '<a class="doc-link" href="' + info.link.url + '" target="_blank" rel="noopener">↗ ' + info.link.title + '</a>';
     }
     document.getElementById("dBody").innerHTML = html;
     document.getElementById("drawerBackdrop").classList.add("open");
   }
 
   function openSideList() {
-    document.getElementById("dRole").textContent = "Справочник для ГАБО";
+    const badgeEl = document.getElementById("dRole");
+    badgeEl.textContent = "Справочник для ГАБО";
+    badgeEl.className = "badge";
     document.getElementById("dName").textContent = "Земляки и вероятные родственники (с. Пушкарное)";
-    let html = '<p style="font-size:0.88rem;color:#475569">Кандидаты на родство из списков Первой мировой войны для сверки в ГАБО:</p>';
+    let html = '<p style="font-size:0.86rem;color:#9ca3af;margin-top:0">Кандидаты на родство из списков Первой мировой войны для сверки в ГАБО:</p>';
     SIDE_RELATIVES.forEach(function(p) {
       html += '<div class="info-block"><div class="info-label">' + p.role + '</div>' +
-        '<div class="notes-box"><strong>' + p.name + '</strong> (' + p.dates + ')\n' + p.note + '</div></div>';
+        '<div class="notes-box"><strong>' + p.name + '</strong> (' + p.dates + ')\n' + p.note +
+        (p.link ? '\n<a class="doc-link" href="' + p.link + '" target="_blank" rel="noopener">↗ Открыть карточку в архиве</a>' : '') +
+        '</div></div>';
     });
     document.getElementById("dBody").innerHTML = html;
     document.getElementById("drawerBackdrop").classList.add("open");
