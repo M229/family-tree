@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Генеалогическое древо: Лавровы и Фроловы (с. Пушкарное)</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
   <style>
     :root {
       --text: #1e293b;
@@ -16,7 +15,7 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f1f5f9;
+      background: #1e293b;
       color: var(--text);
       display: flex;
       flex-direction: column;
@@ -55,7 +54,6 @@
       background-color: #1e293b;
     }
 
-    /* Боковая панель с полной анкетой */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -145,11 +143,27 @@
   </aside>
 </div>
 
-<script src="https://unpkg.com"></script>
-<script src="https://unpkg.com"></script>
 <script src="data.js"></script>
 <script>
   let f3Chart = null;
+
+  function loadAssetsAndInit() {
+    const cdn = "https://jsdelivr.net";
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = cdn + "family-chart@0.7.1/dist/styles/family-chart.css";
+    document.head.appendChild(css);
+
+    const d3Script = document.createElement("script");
+    d3Script.src = cdn + "d3@6/dist/d3.min.js";
+    d3Script.onload = function() {
+      const f3Script = document.createElement("script");
+      f3Script.src = cdn + "family-chart@0.7.1/dist/family-chart.min.js";
+      f3Script.onload = initTree;
+      document.body.appendChild(f3Script);
+    };
+    document.body.appendChild(d3Script);
+  }
 
   function initTree() {
     f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
@@ -157,7 +171,7 @@
       .setCardXSpacing(280)
       .setCardYSpacing(160);
 
-    const f3Card = f3Chart.setCard(f3.CardHtml)
+    f3Chart.setCard(f3.CardHtml)
       .setCardDisplay([
         ["first name", "last name"],
         ["birthday"],
@@ -224,7 +238,7 @@
     document.getElementById("drawerBackdrop").classList.remove("open");
   }
 
-  initTree();
+  loadAssetsAndInit();
 </script>
 </body>
 </html>
