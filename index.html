@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Генеалогическое древо: Лавровы и Фроловы (с. Пушкарное)</title>
-  <link rel="stylesheet" href="https://unpkg.com/family-chart@0.7.1/dist/styles/family-chart.css" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -28,7 +27,7 @@
       border-bottom: 1px solid #374151;
       z-index: 10;
     }
-    header h1 { margin: 0; font-size: 1.1rem; }
+    header h1 { margin: 0; font-size: 1.05rem; }
     header p { margin: 2px 0 0; font-size: 0.78rem; color: #9ca3af; }
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
     .btn {
@@ -46,6 +45,29 @@
       flex: 1;
       width: 100%;
       height: 100%;
+    }
+
+    /* Аккуратный шрифт и отступы в карточках по гайдлайнам family-chart */
+    .f3 .card-body-rect { rx: 8px; ry: 8px; }
+    .f3 .card-text {
+      font-size: 12.5px !important;
+      line-height: 1.35 !important;
+      padding: 8px 12px !important;
+    }
+    .f3 .card-text div:first-child {
+      font-weight: 700;
+      font-size: 13px !important;
+      margin-bottom: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .f3 .card-text div:not(:first-child) {
+      font-size: 11px !important;
+      opacity: 0.85;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .drawer-backdrop {
@@ -93,6 +115,7 @@
   </div>
   <div class="controls">
     <button class="btn" onclick="resetFocus()">Центр: Яков Тихонович</button>
+    <button class="btn" onclick="focusMaria()">Бабушка: Мария Яковлевна</button>
     <button class="btn" onclick="openSideList()">Земляки из Пушкарного (ПМВ)</button>
   </div>
 </header>
@@ -111,17 +134,15 @@
     <div id="dBody"></div>
   </aside>
 </div>
-<script src="https://unpkg.com/d3@6"></script>
-<script src="https://unpkg.com/family-chart@0.7.1"></script>
 <script src="data.js"></script>
 <script>
   let f3Chart = null;
 
-  function buildChart() {
+  window.buildChart = function() {
     f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
       .setTransitionTime(800)
-      .setCardXSpacing(270)
-      .setCardYSpacing(155);
+      .setCardXSpacing(295)
+      .setCardYSpacing(150);
 
     f3Chart.setCard(f3.CardHtml)
       .setCardDisplay([
@@ -129,7 +150,7 @@
         ["birthday"],
         ["place"]
       ])
-      .setCardDim({ w: 235, h: 92 })
+      .setCardDim({ w: 265, h: 86, text_x: 14, text_y: 14 })
       .setMiniTree(true)
       .setOnCardClick(function(e, d) {
         f3Chart.updateMainId(d.data.id);
@@ -139,11 +160,17 @@
 
     f3Chart.updateMainId("yakov");
     f3Chart.updateTree({ initial: true });
-  }
+  };
 
   function resetFocus() {
     if (!f3Chart) return;
     f3Chart.updateMainId("yakov");
+    f3Chart.updateTree({});
+  }
+
+  function focusMaria() {
+    if (!f3Chart) return;
+    f3Chart.updateMainId("maria");
     f3Chart.updateTree({});
   }
 
@@ -179,8 +206,7 @@
   }
 
   function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); }
-
-  buildChart();
 </script>
+<script src="libs.js"></script>
 </body>
 </html>
