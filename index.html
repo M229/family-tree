@@ -6,24 +6,30 @@
   <title>Генеалогическое древо: Лавровы и Фроловы (с. Пушкарное)</title>
   <style>
     :root {
-      --text: #1e293b;
+      --bg: #0f172a;
+      --canvas: #1e293b;
+      --card: #ffffff;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
-      --lavrov: #2563eb;
+      --lavrov: #3b82f6;
+      --frolov: #10b981;
+      --artemiev: #f59e0b;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #1e293b;
+      background: var(--canvas);
       color: var(--text);
       display: flex;
       flex-direction: column;
       height: 100vh;
       overflow: hidden;
+      user-select: none;
     }
     header {
-      background: #0f172a;
+      background: var(--bg);
       color: #fff;
       padding: 14px 20px;
       display: flex;
@@ -31,36 +37,84 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
+      border-bottom: 1px solid #334155;
       z-index: 10;
     }
     header h1 { margin: 0; font-size: 1.15rem; }
     header p { margin: 2px 0 0; font-size: 0.8rem; color: #94a3b8; }
-    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
       background: #1e293b;
       color: #fff;
-      border: 1px solid #334155;
+      border: 1px solid #475569;
       padding: 6px 12px;
       border-radius: 6px;
       font-size: 0.82rem;
       cursor: pointer;
     }
     .btn:hover { background: #334155; }
-
-    #FamilyChart {
+    #viewport {
       flex: 1;
       width: 100%;
       height: 100%;
-      background-color: #1e293b;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-image: radial-gradient(#334155 1px, transparent 1px);
+      background-size: 24px 24px;
     }
-
+    #viewport:active { cursor: grabbing; }
+    #stage {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1600px;
+      height: 950px;
+      transform-origin: 0 0;
+    }
+    svg#lines {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .node-card {
+      position: absolute;
+      width: 250px;
+      background: var(--card);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      border-top: 5px solid var(--lavrov);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .node-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5); }
+    .node-card.frolov { border-top-color: var(--frolov); }
+    .node-card.artemiev { border-top-color: var(--artemiev); }
+    .n-role { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .n-name { font-size: 0.96rem; font-weight: 700; margin: 4px 0; color: #0f172a; }
+    .n-meta { font-size: 0.78rem; color: #475569; line-height: 1.4; }
+    .gen-badge {
+      position: absolute;
+      left: 30px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       justify-content: flex-end;
       z-index: 100;
+      user-select: text;
     }
     .drawer-backdrop.open { display: flex; }
     .drawer {
@@ -70,7 +124,7 @@
       height: 100%;
       padding: 24px;
       overflow-y: auto;
-      box-shadow: -8px 0 24px rgba(0,0,0,0.2);
+      box-shadow: -8px 0 24px rgba(0,0,0,0.25);
     }
     .drawer-header {
       display: flex;
@@ -81,55 +135,33 @@
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .close-btn {
-      background: #f1f5f9;
-      border: none;
-      border-radius: 6px;
-      padding: 6px 10px;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      background: #e2e8f0;
-      margin-bottom: 8px;
-    }
+    .close-btn { background: #f1f5f9; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 1rem; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e2e8f0; margin-bottom: 8px; }
     .info-block { margin-bottom: 14px; }
     .info-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
     .info-val { font-size: 0.92rem; margin-top: 2px; }
-    .notes-box {
-      background: #f8fafc;
-      border-left: 3px solid var(--lavrov);
-      padding: 12px;
-      border-radius: 4px;
-      font-size: 0.88rem;
-      white-space: pre-line;
-      line-height: 1.5;
-    }
+    .notes-box { background: #f8fafc; border-left: 3px solid var(--lavrov); padding: 12px; border-radius: 4px; font-size: 0.88rem; white-space: pre-line; line-height: 1.5; }
     .scan-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); margin-top: 8px; }
     a.doc-link { display: inline-block; margin-top: 10px; color: var(--lavrov); font-weight: 600; text-decoration: none; }
     a.doc-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-
 <header>
   <div>
     <h1>Генеалогическое древо: Лавровы и Фроловы</h1>
-    <p>с. Пушкарное (Белгородский уезд / район) • Колёсико — масштаб, перетаскивание — обзор, клик — анкета</p>
+    <p>с. Пушкарное (Белгородский уезд / район) • Зажмите мышь — перемещение, колёсико — масштаб, клик — биография</p>
   </div>
   <div class="controls">
-    <button class="btn" onclick="resetFocus()">Центрировать на прадеде Якове</button>
+    <button class="btn" onclick="centerView()">Сбросить вид</button>
     <button class="btn" onclick="openSideList()">Земляки из Пушкарного (ПМВ)</button>
   </div>
 </header>
-
-<div id="FamilyChart" class="f3"></div>
-
+<div id="viewport">
+  <div id="stage">
+    <svg id="lines"></svg>
+  </div>
+</div>
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()">
   <aside class="drawer" onclick="event.stopPropagation()">
     <div class="drawer-header">
@@ -142,103 +174,4 @@
     <div id="dBody"></div>
   </aside>
 </div>
-
 <script src="data.js"></script>
-<script>
-  let f3Chart = null;
-
-  function loadAssetsAndInit() {
-    const cdn = "https://jsdelivr.net";
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = cdn + "family-chart@0.7.1/dist/styles/family-chart.css";
-    document.head.appendChild(css);
-
-    const d3Script = document.createElement("script");
-    d3Script.src = cdn + "d3@6/dist/d3.min.js";
-    d3Script.onload = function() {
-      const f3Script = document.createElement("script");
-      f3Script.src = cdn + "family-chart@0.7.1/dist/family-chart.min.js";
-      f3Script.onload = initTree;
-      document.body.appendChild(f3Script);
-    };
-    document.body.appendChild(d3Script);
-  }
-
-  function initTree() {
-    f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
-      .setTransitionTime(600)
-      .setCardXSpacing(280)
-      .setCardYSpacing(160);
-
-    f3Chart.setCard(f3.CardHtml)
-      .setCardDisplay([
-        ["first name", "last name"],
-        ["birthday"],
-        ["place"]
-      ])
-      .setCardDim({ w: 240, h: 96 })
-      .setMiniTree(true)
-      .setOnCardClick(function(e, d) {
-        f3Chart.updateMainId(d.data.id);
-        f3Chart.updateTree({});
-        openPersonDrawer(d.data);
-      });
-
-    f3Chart.updateMainId("yakov");
-    f3Chart.updateTree({ initial: true });
-  }
-
-  function resetFocus() {
-    if (!f3Chart) return;
-    f3Chart.updateMainId("yakov");
-    f3Chart.updateTree({});
-  }
-
-  function openPersonDrawer(node) {
-    const info = node.data || {};
-    document.getElementById("dRole").textContent = info.role || "Персона";
-    document.getElementById("dName").textContent = (info["first name"] || "") + " " + (info["last name"] || "");
-
-    let html =
-      '<div class="info-block"><div class="info-label">Годы жизни</div><div class="info-val">' + (info.birthday || "—") + '</div></div>' +
-      '<div class="info-block"><div class="info-label">Населённый пункт</div><div class="info-val">' + (info.place || "—") + '</div></div>';
-
-    if (info.details) {
-      Object.entries(info.details).forEach(function(item) {
-        html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box">' + item[1] + '</div></div>';
-      });
-    }
-    if (info.image) {
-      html += '<div class="info-block"><div class="info-label">Архивный документ / фото</div><img class="scan-img" src="' + info.image + '" alt="Документ"></div>';
-    }
-    if (info.link) {
-      html += '<a class="doc-link" href="' + info.link.url + '" target="_blank" rel="noopener">↗ ' + info.link.title + '</a>';
-    }
-
-    document.getElementById("dBody").innerHTML = html;
-    document.getElementById("drawerBackdrop").classList.add("open");
-  }
-
-  function openSideList() {
-    document.getElementById("dRole").textContent = "Справочник для ГАБО";
-    document.getElementById("dName").textContent = "Земляки и вероятные родственники (с. Пушкарное)";
-    let html = '<p style="font-size:0.88rem;color:#475569">Кандидаты на родство из списков Первой мировой войны и архивов, которых нужно сверить по метрическим книгам в ГАБО:</p>';
-    SIDE_RELATIVES.forEach(function(p) {
-      html += '<div class="info-block"><div class="info-label">' + p.role + '</div>' +
-        '<div class="notes-box"><strong>' + p.name + '</strong> (' + p.dates + ')\n' + p.note +
-        (p.link ? '\n<a class="doc-link" href="' + p.link + '" target="_blank" rel="noopener">↗ Открыть карточку в архиве</a>' : '') +
-        '</div></div>';
-    });
-    document.getElementById("dBody").innerHTML = html;
-    document.getElementById("drawerBackdrop").classList.add("open");
-  }
-
-  function closeDrawer() {
-    document.getElementById("drawerBackdrop").classList.remove("open");
-  }
-
-  loadAssetsAndInit();
-</script>
-</body>
-</html>
