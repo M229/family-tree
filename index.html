@@ -4,81 +4,73 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Генеалогическое древо: Лавровы и Фроловы (с. Пушкарное)</title>
+  <link rel="stylesheet" href="https://unpkg.com" />
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card-bg: #ffffff;
       --text: #1e293b;
       --muted: #64748b;
       --border: #cbd5e1;
       --lavrov: #2563eb;
       --frolov: #059669;
       --artemiev: #d97706;
-      --side: #6366f1;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: #f1f5f9;
       color: var(--text);
-      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
     }
     header {
       background: #0f172a;
       color: #fff;
-      padding: 20px 24px;
+      padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      z-index: 10;
     }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header p { margin: 4px 0 0; font-size: 0.875rem; color: #94a3b8; }
-    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; }
-    .legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-
-    .tree-container { max-width: 1200px; margin: 24px auto; padding: 0 16px 60px; }
-    .generation { margin-bottom: 36px; }
-    .gen-title {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 12px;
-      font-weight: 700;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 4px;
-    }
-    .cards-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-top-width: 4px;
-      border-radius: 10px;
-      padding: 14px 16px;
-      width: 270px;
+    header h1 { margin: 0; font-size: 1.15rem; }
+    header p { margin: 2px 0 0; font-size: 0.8rem; color: #94a3b8; }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-      transition: transform 0.15s, box-shadow 0.15s;
     }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1); }
-    .card.lavrov { border-top-color: var(--lavrov); }
-    .card.frolov { border-top-color: var(--frolov); }
-    .card.artemiev { border-top-color: var(--artemiev); }
-    .card.side { border-top-color: var(--side); border-style: dashed; }
+    .btn:hover { background: #334155; }
 
-    .card-role { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .card-name { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
-    .card-meta { font-size: 0.82rem; color: #334155; }
-    .card-rel { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; font-size: 0.76rem; color: var(--muted); }
+    /* Холст для интерактивного древа */
+    #FamilyChart {
+      flex: 1;
+      width: 100%;
+      background: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-color: #f8fafc;
+    }
 
+    /* Стилизация карточек внутри D3-графа */
+    .f3-card {
+      border-radius: 8px !important;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1) !important;
+      cursor: pointer;
+    }
+
+    /* Боковая панель с полной анкетой */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.4);
       display: none;
       justify-content: flex-end;
       z-index: 100;
@@ -91,7 +83,7 @@
       height: 100%;
       padding: 24px;
       overflow-y: auto;
-      box-shadow: -8px 0 24px rgba(0,0,0,0.15);
+      box-shadow: -8px 0 24px rgba(0,0,0,0.18);
     }
     .drawer-header {
       display: flex;
@@ -102,14 +94,37 @@
       padding-bottom: 14px;
       margin-bottom: 16px;
     }
-    .close-btn { background: #f1f5f9; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 1rem; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e2e8f0; margin-bottom: 8px; }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #e2e8f0;
+      margin-bottom: 8px;
+    }
     .info-block { margin-bottom: 14px; }
     .info-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
     .info-val { font-size: 0.92rem; margin-top: 2px; }
-    .notes-box { background: #f8fafc; border-left: 3px solid var(--lavrov); padding: 12px; border-radius: 4px; font-size: 0.88rem; white-space: pre-line; }
+    .notes-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--lavrov);
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      white-space: pre-line;
+      line-height: 1.5;
+    }
     .scan-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); margin-top: 8px; }
-    a.doc-link { display: inline-block; margin-top: 8px; color: var(--lavrov); font-weight: 600; text-decoration: none; }
+    a.doc-link { display: inline-block; margin-top: 10px; color: var(--lavrov); font-weight: 600; text-decoration: none; }
     a.doc-link:hover { text-decoration: underline; }
   </style>
 </head>
@@ -117,18 +132,16 @@
 
 <header>
   <div>
-    <h1>Семейное древо: Лавровы и Фроловы</h1>
-    <p>Слобода (село) Пушкарное, Белгородский уезд / район • Нажмите на карточку для подробностей</p>
+    <h1>Генеалогическое древо: Лавровы и Фроловы</h1>
+    <p>с. Пушкарное (Белгородский уезд / район) • Колёсико — масштаб, перетаскивание — обзор, клик — анкета</p>
   </div>
-  <div class="legend">
-    <span><i class="dot" style="background:var(--lavrov)"></i>Лавровы</span>
-    <span><i class="dot" style="background:var(--frolov)"></i>Фроловы</span>
-    <span><i class="dot" style="background:var(--artemiev)"></i>Артемьевы</span>
-    <span><i class="dot" style="background:var(--side)"></i>Вероятные родственники / земляки</span>
+  <div class="controls">
+    <button class="btn" onclick="resetFocus()">Центрировать на прадеде Якове</button>
+    <button class="btn" onclick="openSideList()">Земляки из Пушкарного (ПМВ)</button>
   </div>
 </header>
 
-<main class="tree-container" id="treeRoot"></main>
+<div id="FamilyChart" class="f3"></div>
 
 <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()">
   <aside class="drawer" onclick="event.stopPropagation()">
@@ -143,58 +156,88 @@
   </aside>
 </div>
 
+<script src="https://unpkg.com"></script>
+<script src="https://unpkg.com"></script>
 <script src="data.js"></script>
 <script>
-  function renderTree() {
-    const root = document.getElementById("treeRoot");
-    const groups = {};
-    PEOPLE.forEach(function(p) {
-      if (!groups[p.generation]) groups[p.generation] = [];
-      groups[p.generation].push(p);
+  let chartInstance = null;
+
+  function initTree() {
+    const store = f3.createStore({
+      data: TREE_DATA,
+      node_separation: 290,
+      level_separation: 160
     });
 
-    Object.entries(groups).forEach(function(entry) {
-      const genTitle = entry[0];
-      const members = entry[1];
-      const sec = document.createElement("section");
-      sec.className = "generation";
-      sec.innerHTML = '<div class="gen-title">' + genTitle + '</div><div class="cards-row"></div>';
-      const row = sec.querySelector(".cards-row");
-
-      members.forEach(function(p) {
-        const card = document.createElement("div");
-        card.className = "card " + p.branch;
-        card.onclick = function() { openDrawer(p); };
-        card.innerHTML =
-          '<div class="card-role">' + p.role + '</div>' +
-          '<div class="card-name">' + p.name + '</div>' +
-          '<div class="card-meta">📅 ' + p.dates + '<br>📍 ' + p.place + '</div>' +
-          '<div class="card-rel">' + p.relations + '</div>';
-        row.appendChild(card);
-      });
-      root.appendChild(sec);
+    const view = f3.d3AnimationView({
+      store: store,
+      cont: document.querySelector("#FamilyChart")
     });
+
+    const Card = f3.elements.Card({
+      store: store,
+      svg: view.svg,
+      card_dim: { w: 245, h: 92, text_x: 14, text_y: 16, img_w: 60, img_h: 60, img_x: 5, img_y: 5 },
+      card_display: [
+        function(d) { return d.data["first name"] + " " + d.data["last name"]; },
+        function(d) { return d.data["birthday"] + " • " + d.data["place"]; }
+      ],
+      mini_tree: true,
+      link_break: false,
+      onCardClick: function(e, d) {
+        store.updateMainId(d.data.id);
+        store.updateTree({});
+        openPersonDrawer(d.data);
+      }
+    });
+
+    view.setCard(Card);
+    store.setOnUpdate(function(props) { view.update(props || {}); });
+    store.updateTree({ initial: true });
+    chartInstance = store;
   }
 
-  function openDrawer(p) {
-    document.getElementById("dRole").textContent = p.role;
-    document.getElementById("dName").textContent = p.name;
+  function resetFocus() {
+    if (!chartInstance) return;
+    chartInstance.updateMainId("yakov");
+    chartInstance.updateTree({});
+  }
+
+  function openPersonDrawer(node) {
+    const info = node.data || {};
+    document.getElementById("dRole").textContent = info.role || "Персона";
+    document.getElementById("dName").textContent = (info["first name"] || "") + " " + (info["last name"] || "");
+
     let html =
-      '<div class="info-block"><div class="info-label">Годы жизни</div><div class="info-val">' + p.dates + '</div></div>' +
-      '<div class="info-block"><div class="info-label">Населённый пункт</div><div class="info-val">' + p.place + '</div></div>' +
-      '<div class="info-block"><div class="info-label">Родственные связи</div><div class="info-val">' + p.relations + '</div></div>';
+      '<div class="info-block"><div class="info-label">Годы жизни</div><div class="info-val">' + (info.birthday || "—") + '</div></div>' +
+      '<div class="info-block"><div class="info-label">Населённый пункт</div><div class="info-val">' + (info.place || "—") + '</div></div>';
 
-    Object.entries(p.details).forEach(function(item) {
-      html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box">' + item[1] + '</div></div>';
+    if (info.details) {
+      Object.entries(info.details).forEach(function(item) {
+        html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box">' + item[1] + '</div></div>';
+      });
+    }
+    if (info.image) {
+      html += '<div class="info-block"><div class="info-label">Архивный документ / фото</div><img class="scan-img" src="' + info.image + '" alt="Документ"></div>';
+    }
+    if (info.link) {
+      html += '<a class="doc-link" href="' + info.link.url + '" target="_blank" rel="noopener">↗ ' + info.link.title + '</a>';
+    }
+
+    document.getElementById("dBody").innerHTML = html;
+    document.getElementById("drawerBackdrop").classList.add("open");
+  }
+
+  function openSideList() {
+    document.getElementById("dRole").textContent = "Справочник для ГАБО";
+    document.getElementById("dName").textContent = "Земляки и вероятные родственники (с. Пушкарное)";
+    let html = '<p style="font-size:0.88rem;color:#475569">Кандидаты на родство из списков Первой мировой войны и архивов, которых нужно сверить по метрическим книгам в ГАБО:</p>';
+    SIDE_RELATIVES.forEach(function(p) {
+      html += '<div class="info-block"><div class="info-label">' + p.role + '</div>' +
+        '<div class="notes-box"><strong>' + p.name + '</strong> (' + p.dates + ')\n' + p.note +
+        (p.link ? '\n<a class="doc-link" href="' + p.link + '" target="_blank" rel="noopener">↗ Открыть карточку в архиве</a>' : '') +
+        '</div></div>';
     });
-
-    if (p.image) {
-      html += '<div class="info-block"><div class="info-label">Архивный документ / фото</div><img class="scan-img" src="' + p.image + '" alt="' + p.name + '"></div>';
-    }
-    if (p.link) {
-      html += '<a class="doc-link" href="' + p.link.url + '" target="_blank" rel="noopener">↗ ' + p.link.title + '</a>';
-    }
-
     document.getElementById("dBody").innerHTML = html;
     document.getElementById("drawerBackdrop").classList.add("open");
   }
@@ -203,7 +246,7 @@
     document.getElementById("drawerBackdrop").classList.remove("open");
   }
 
-  renderTree();
+  initTree();
 </script>
 </body>
 </html>
