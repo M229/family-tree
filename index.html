@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Генеалогическое древо: Лавровы и Фроловы (с. Пушкарное)</title>
+  <link rel="stylesheet" href="https://unpkg.com/family-chart@0.7.1/dist/styles/family-chart.css" />
   <style>
     * { box-sizing: border-box; }
     body {
@@ -110,28 +111,11 @@
     <div id="dBody"></div>
   </aside>
 </div>
-
+<script src="https://unpkg.com/d3@6"></script>
+<script src="https://unpkg.com/family-chart@0.7.1"></script>
 <script src="data.js"></script>
 <script>
   let f3Chart = null;
-
-  (function boot() {
-    const base = ["https://", "unpkg", ".com/"].join("");
-    const css = document.createElement("link");
-    css.rel = "stylesheet";
-    css.href = base + "family-chart@0.7.1/dist/styles/family-chart.css";
-    document.head.appendChild(css);
-
-    const s1 = document.createElement("script");
-    s1.src = base + "d3@6";
-    s1.onload = function() {
-      const s2 = document.createElement("script");
-      s2.src = base + "family-chart@0.7.1";
-      s2.onload = buildChart;
-      document.body.appendChild(s2);
-    };
-    document.body.appendChild(s1);
-  })();
 
   function buildChart() {
     f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
@@ -195,6 +179,8 @@
   }
 
   function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); }
+
+  buildChart();
 </script>
 </body>
 </html>
