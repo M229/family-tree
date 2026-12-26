@@ -11,8 +11,6 @@
       --muted: #64748b;
       --border: #cbd5e1;
       --lavrov: #2563eb;
-      --frolov: #059669;
-      --artemiev: #d97706;
     }
     * { box-sizing: border-box; }
     body {
@@ -50,27 +48,18 @@
     }
     .btn:hover { background: #334155; }
 
-    /* Холст для интерактивного древа */
     #FamilyChart {
       flex: 1;
       width: 100%;
-      background: radial-gradient(#cbd5e1 1px, transparent 1px);
-      background-size: 20px 20px;
-      background-color: #f8fafc;
-    }
-
-    /* Стилизация карточек внутри D3-графа */
-    .f3-card {
-      border-radius: 8px !important;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1) !important;
-      cursor: pointer;
+      height: 100%;
+      background-color: #1e293b;
     }
 
     /* Боковая панель с полной анкетой */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.4);
+      background: rgba(15, 23, 42, 0.45);
       display: none;
       justify-content: flex-end;
       z-index: 100;
@@ -83,7 +72,7 @@
       height: 100%;
       padding: 24px;
       overflow-y: auto;
-      box-shadow: -8px 0 24px rgba(0,0,0,0.18);
+      box-shadow: -8px 0 24px rgba(0,0,0,0.2);
     }
     .drawer-header {
       display: flex;
@@ -160,47 +149,36 @@
 <script src="https://unpkg.com"></script>
 <script src="data.js"></script>
 <script>
-  let chartInstance = null;
+  let f3Chart = null;
 
   function initTree() {
-    const store = f3.createStore({
-      data: TREE_DATA,
-      node_separation: 290,
-      level_separation: 160
-    });
+    f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
+      .setTransitionTime(600)
+      .setCardXSpacing(280)
+      .setCardYSpacing(160);
 
-    const view = f3.d3AnimationView({
-      store: store,
-      cont: document.querySelector("#FamilyChart")
-    });
-
-    const Card = f3.elements.Card({
-      store: store,
-      svg: view.svg,
-      card_dim: { w: 245, h: 92, text_x: 14, text_y: 16, img_w: 60, img_h: 60, img_x: 5, img_y: 5 },
-      card_display: [
-        function(d) { return d.data["first name"] + " " + d.data["last name"]; },
-        function(d) { return d.data["birthday"] + " • " + d.data["place"]; }
-      ],
-      mini_tree: true,
-      link_break: false,
-      onCardClick: function(e, d) {
-        store.updateMainId(d.data.id);
-        store.updateTree({});
+    const f3Card = f3Chart.setCard(f3.CardHtml)
+      .setCardDisplay([
+        ["first name", "last name"],
+        ["birthday"],
+        ["place"]
+      ])
+      .setCardDim({ w: 240, h: 96 })
+      .setMiniTree(true)
+      .setOnCardClick(function(e, d) {
+        f3Chart.updateMainId(d.data.id);
+        f3Chart.updateTree({});
         openPersonDrawer(d.data);
-      }
-    });
+      });
 
-    view.setCard(Card);
-    store.setOnUpdate(function(props) { view.update(props || {}); });
-    store.updateTree({ initial: true });
-    chartInstance = store;
+    f3Chart.updateMainId("yakov");
+    f3Chart.updateTree({ initial: true });
   }
 
   function resetFocus() {
-    if (!chartInstance) return;
-    chartInstance.updateMainId("yakov");
-    chartInstance.updateTree({});
+    if (!f3Chart) return;
+    f3Chart.updateMainId("yakov");
+    f3Chart.updateTree({});
   }
 
   function openPersonDrawer(node) {
