@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Генеалогическое древо: Лавровы и Фроловы (с. Пушкарное)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --lavrov: #2563eb;
+      --frolov: #059669;
+      --artemiev: #d97706;
+      --side: #6366f1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 4px 0 0; font-size: 0.875rem; color: #94a3b8; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.8rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    .tree-container { max-width: 1200px; margin: 24px auto; padding: 0 16px 60px; }
+    .generation { margin-bottom: 36px; }
+    .gen-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 12px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .cards-row { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-top-width: 4px;
+      border-radius: 10px;
+      padding: 14px 16px;
+      width: 270px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15, 23, 42, 0.1); }
+    .card.lavrov { border-top-color: var(--lavrov); }
+    .card.frolov { border-top-color: var(--frolov); }
+    .card.artemiev { border-top-color: var(--artemiev); }
+    .card.side { border-top-color: var(--side); border-style: dashed; }
+
+    .card-role { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .card-name { font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+    .card-meta { font-size: 0.82rem; color: #334155; }
+    .card-rel { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; font-size: 0.76rem; color: var(--muted); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      padding: 24px;
+      overflow-y: auto;
+      box-shadow: -8px 0 24px rgba(0,0,0,0.15);
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    .close-btn { background: #f1f5f9; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 1rem; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #e2e8f0; margin-bottom: 8px; }
+    .info-block { margin-bottom: 14px; }
+    .info-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .info-val { font-size: 0.92rem; margin-top: 2px; }
+    .notes-box { background: #f8fafc; border-left: 3px solid var(--lavrov); padding: 12px; border-radius: 4px; font-size: 0.88rem; white-space: pre-line; }
+    .scan-img { width: 100%; border-radius: 6px; border: 1px solid var(--border); margin-top: 8px; }
+    a.doc-link { display: inline-block; margin-top: 8px; color: var(--lavrov); font-weight: 600; text-decoration: none; }
+    a.doc-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Семейное древо: Лавровы и Фроловы</h1>
+    <p>Слобода (село) Пушкарное, Белгородский уезд / район • Нажмите на карточку для подробностей</p>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--lavrov)"></i>Лавровы</span>
+    <span><i class="dot" style="background:var(--frolov)"></i>Фроловы</span>
+    <span><i class="dot" style="background:var(--artemiev)"></i>Артемьевы</span>
+    <span><i class="dot" style="background:var(--side)"></i>Вероятные родственники / земляки</span>
+  </div>
+</header>
+
+<main class="tree-container" id="treeRoot"></main>
+
+<div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()">
+  <aside class="drawer" onclick="event.stopPropagation()">
+    <div class="drawer-header">
+      <div>
+        <span class="badge" id="dRole"></span>
+        <h2 style="margin:0;font-size:1.2rem" id="dName"></h2>
+      </div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="dBody"></div>
+  </aside>
+</div>
+
+<script src="data.js"></script>
+<script>
+  function renderTree() {
+    const root = document.getElementById("treeRoot");
+    const groups = {};
+    PEOPLE.forEach(function(p) {
+      if (!groups[p.generation]) groups[p.generation] = [];
+      groups[p.generation].push(p);
+    });
+
+    Object.entries(groups).forEach(function(entry) {
+      const genTitle = entry[0];
+      const members = entry[1];
+      const sec = document.createElement("section");
+      sec.className = "generation";
+      sec.innerHTML = '<div class="gen-title">' + genTitle + '</div><div class="cards-row"></div>';
+      const row = sec.querySelector(".cards-row");
+
+      members.forEach(function(p) {
+        const card = document.createElement("div");
+        card.className = "card " + p.branch;
+        card.onclick = function() { openDrawer(p); };
+        card.innerHTML =
+          '<div class="card-role">' + p.role + '</div>' +
+          '<div class="card-name">' + p.name + '</div>' +
+          '<div class="card-meta">📅 ' + p.dates + '<br>📍 ' + p.place + '</div>' +
+          '<div class="card-rel">' + p.relations + '</div>';
+        row.appendChild(card);
+      });
+      root.appendChild(sec);
+    });
+  }
+
+  function openDrawer(p) {
+    document.getElementById("dRole").textContent = p.role;
+    document.getElementById("dName").textContent = p.name;
+    let html =
+      '<div class="info-block"><div class="info-label">Годы жизни</div><div class="info-val">' + p.dates + '</div></div>' +
+      '<div class="info-block"><div class="info-label">Населённый пункт</div><div class="info-val">' + p.place + '</div></div>' +
+      '<div class="info-block"><div class="info-label">Родственные связи</div><div class="info-val">' + p.relations + '</div></div>';
+
+    Object.entries(p.details).forEach(function(item) {
+      html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box">' + item[1] + '</div></div>';
+    });
+
+    if (p.image) {
+      html += '<div class="info-block"><div class="info-label">Архивный документ / фото</div><img class="scan-img" src="' + p.image + '" alt="' + p.name + '"></div>';
+    }
+    if (p.link) {
+      html += '<a class="doc-link" href="' + p.link.url + '" target="_blank" rel="noopener">↗ ' + p.link.title + '</a>';
+    }
+
+    document.getElementById("dBody").innerHTML = html;
+    document.getElementById("drawerBackdrop").classList.add("open");
+  }
+
+  function closeDrawer() {
+    document.getElementById("drawerBackdrop").classList.remove("open");
+  }
+
+  renderTree();
+</script>
+</body>
+</html>
