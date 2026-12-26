@@ -3,16 +3,16 @@ let f3Chart = null;
 window.buildChart = function() {
   f3Chart = f3.createChart("#FamilyChart", TREE_DATA)
     .setTransitionTime(800)
-    .setCardXSpacing(310)
-    .setCardYSpacing(165);
+    .setCardXSpacing(300)
+    .setCardYSpacing(160);
 
   f3Chart.setCard(f3.CardHtml)
     .setCardDisplay([
-      ["first name", "last name"],
-      ["birthday"],
-      ["place"]
+      function(d) { return (d.data["first name"] || "") + " " + (d.data["last name"] || ""); },
+      function(d) { return d.data["birthday"] || ""; },
+      function(d) { return d.data["place"] || ""; }
     ])
-    .setCardDim({ w: 280, h: 104, text_x: 12, text_y: 12 })
+    .setCardDim({ w: 275, h: 96, text_x: 12, text_y: 12 })
     .setMiniTree(true)
     .setOnCardClick(function(e, d) {
       f3Chart.updateMainId(d.data.id);
