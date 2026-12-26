@@ -175,3 +175,141 @@
   </aside>
 </div>
 <script src="data.js"></script>
+<script>
+  const POSITIONS = {
+    tikhon:    { x: 460, y: 70,  cls: "lavrov" },
+    marfa:     { x: 780, y: 70,  cls: "frolov" },
+    yakov:     { x: 460, y: 310, cls: "lavrov" },
+    daria:     { x: 780, y: 310, cls: "lavrov" },
+    vasily:    { x: 140, y: 310, cls: "lavrov" },
+    maria:     { x: 460, y: 550, cls: "artemiev" },
+    alexander: { x: 780, y: 550, cls: "lavrov" }
+  };
+  const CARD_W = 250;
+  const CARD_H = 112;
+
+  function renderDiagram() {
+    const stage = document.getElementById("stage");
+    const svg = document.getElementById("lines");
+    const labels = [
+      { y: 105, text: "Поколение III (Прапрадеды)" },
+      { y: 345, text: "Поколение II (Прадеды)" },
+      { y: 585, text: "Поколение I (Бабушка и брат)" }
+    ];
+    labels.forEach(function(l) {
+      const b = document.createElement("div");
+      b.className = "gen-badge";
+      b.style.top = l.y + "px";
+      b.textContent = l.text;
+      stage.appendChild(b);
+    });
+
+    TREE_DATA.forEach(function(item) {
+      const pos = POSITIONS[item.id];
+      if (!pos) return;
+      const info = item.data;
+      const el = document.createElement("div");
+      el.className = "node-card " + pos.cls;
+      el.style.left = pos.x + "px";
+      el.style.top = pos.y + "px";
+      el.onclick = function(e) { e.stopPropagation(); openPersonDrawer(item); };
+      el.innerHTML =
+        '<div class="n-role">' + (info.role || "") + '</div>' +
+        '<div class="n-name">' + info["first name"] + ' ' + info["last name"] + '</div>' +
+        '<div class="n-meta">📅 ' + info.birthday + '<br>📍 ' + info.place + '</div>';
+      stage.appendChild(el);
+    });
+
+    let paths = "";
+    paths += marriageLine(POSITIONS.tikhon, POSITIONS.marfa);
+    paths += childBranch(POSITIONS.tikhon, POSITIONS.marfa, [POSITIONS.vasily, POSITIONS.yakov]);
+    paths += marriageLine(POSITIONS.yakov, POSITIONS.daria);
+    paths += childBranch(POSITIONS.yakov, POSITIONS.daria, [POSITIONS.maria, POSITIONS.alexander]);
+    svg.innerHTML = paths;
+  }
+
+  function marriageLine(p1, p2) {
+    const x1 = p1.x + CARD_W, y1 = p1.y + CARD_H / 2, x2 = p2.x;
+    const midX = (x1 + x2) / 2;
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y1 + '" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6,4" />' +
+           '<circle cx="' + midX + '" cy="' + y1 + '" r="5" fill="#f59e0b" />';
+  }
+
+  function childBranch(p1, p2, children) {
+    const midX = (p1.x + CARD_W + p2.x) / 2, startY = p1.y + CARD_H / 2, busY = p1.y + CARD_H + 55;
+    let d = '<line x1="' + midX + '" y1="' + startY + '" x2="' + midX + '" y2="' + busY + '" stroke="#94a3b8" stroke-width="2.5" />';
+    const xs = children.map(function(c) { return c.x + CARD_W / 2; });
+    d += '<line x1="' + Math.min.apply(null, xs) + '" y1="' + busY + '" x2="' + Math.max.apply(null, xs) + '" y2="' + busY + '" stroke="#94a3b8" stroke-width="2.5" />';
+    children.forEach(function(c) {
+      const cx = c.x + CARD_W / 2;
+      d += '<line x1="' + cx + '" y1="' + busY + '" x2="' + cx + '" y2="' + c.y + '" stroke="#94a3b8" stroke-width="2.5" />';
+    });
+    return d;
+  }
+
+  let scale = 0.95, panX = 40, panY = 10, isDragging = false, startX = 0, startY = 0;
+  const viewport = document.getElementById("viewport");
+  const stage = document.getElementById("stage");
+
+  function applyTransform() {
+    stage.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + scale + ")";
+  }
+  function centerView() {
+    scale = 0.95;
+    panX = Math.max(10, (viewport.clientWidth - 1150 * scale) / 2);
+    panY = 15;
+    applyTransform();
+  }
+
+  viewport.addEventListener("mousedown", function(e) { isDragging = true; startX = e.clientX - panX; startY = e.clientY - panY; });
+  window.addEventListener("mousemove", function(e) { if (!isDragging) return; panX = e.clientX - startX; panY = e.clientY - startY; applyTransform(); });
+  window.addEventListener("mouseup", function() { isDragging = false; });
+  viewport.addEventListener("wheel", function(e) {
+    e.preventDefault();
+    scale = Math.min(1.6, Math.max(0.45, scale + (e.deltaY < 0 ? 0.08 : -0.08)));
+    applyTransform();
+  }, { passive: false });
+
+  function openPersonDrawer(node) {
+    const info = node.data || {};
+    document.getElementById("dRole").textContent = info.role || "Персона";
+    document.getElementById("dName").textContent = (info["first name"] || "") + " " + (info["last name"] || "");
+    let html =
+      '<div class="info-block"><div class="info-label">Годы жизни</div><div class="info-val">' + (info.birthday || "—") + '</div></div>' +
+      '<div class="info-block"><div class="info-label">Населённый пункт</div><div class="info-val">' + (info.place || "—") + '</div></div>';
+    if (info.details) {
+      Object.entries(info.details).forEach(function(item) {
+        html += '<div class="info-block"><div class="info-label">' + item[0] + '</div><div class="notes-box">' + item[1] + '</div></div>';
+      });
+    }
+    if (info.image) {
+      html += '<div class="info-block"><div class="info-label">Архивный документ / фото</div><img class="scan-img" src="' + info.image + '" alt="Документ"></div>';
+    }
+    if (info.link) {
+      html += '<a class="doc-link" href="' + info.link.url + '" target="_blank" rel="noopener">↗ ' + info.link.title + '</a>';
+    }
+    document.getElementById("dBody").innerHTML = html;
+    document.getElementById("drawerBackdrop").classList.add("open");
+  }
+
+  function openSideList() {
+    document.getElementById("dRole").textContent = "Справочник для ГАБО";
+    document.getElementById("dName").textContent = "Земляки и вероятные родственники (с. Пушкарное)";
+    let html = '<p style="font-size:0.88rem;color:#475569">Кандидаты на родство из списков Первой мировой войны и архивов, которых нужно сверить по метрическим книгам в ГАБО:</p>';
+    SIDE_RELATIVES.forEach(function(p) {
+      html += '<div class="info-block"><div class="info-label">' + p.role + '</div>' +
+        '<div class="notes-box"><strong>' + p.name + '</strong> (' + p.dates + ')\n' + p.note +
+        (p.link ? '\n<a class="doc-link" href="' + p.link + '" target="_blank" rel="noopener">↗ Открыть карточку в архиве</a>' : '') +
+        '</div></div>';
+    });
+    document.getElementById("dBody").innerHTML = html;
+    document.getElementById("drawerBackdrop").classList.add("open");
+  }
+
+  function closeDrawer() { document.getElementById("drawerBackdrop").classList.remove("open"); }
+
+  renderDiagram();
+  centerView();
+</script>
+</body>
+</html>
